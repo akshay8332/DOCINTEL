@@ -50,6 +50,12 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         payload["status"] = "ok"
         return payload
 
+    @app.get("/")
+    def root() -> dict:
+        # App Runner defaults to GET /. Keep this light so the service can
+        # pass health checks while the checkpoint is still downloading.
+        return {"status": "ok"}
+
     return app
 
 
