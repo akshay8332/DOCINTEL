@@ -79,3 +79,9 @@ class AppSettings(BaseSettings):
     frozen_checkpoint: str = "epoch-3"
     max_upload_bytes: int = 20 * 1024 * 1024
     process_inline: bool = False
+    # thread = in-process daemon (default). redis = local Compose. sqs = AWS.
+    job_backend: str = "thread"
+    redis_url: str = ""
+    redis_queue: str = "docintel:invoice-jobs"
+    sqs_queue_url: str = ""
+    aws_region: str = "ap-southeast-2"

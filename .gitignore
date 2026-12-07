@@ -11,6 +11,9 @@ build/
 .venv-surya/
 venv/
 .env
+.env.local
+.env.*.local
+apps/web/.env.development.local
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/

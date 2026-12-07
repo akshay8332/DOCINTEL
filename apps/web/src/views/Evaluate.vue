@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
-import { FIELD_LABELS, errorText, http } from "../api";
+import { FIELD_LABELS, apiUrl, errorText, http } from "../api";
 
 const invoices = ref([]);
 const selected = ref("");
@@ -63,8 +63,8 @@ watch(selected, loadHistory);
         </select>
       </label>
       <div class="flex flex-wrap gap-3 text-sm">
-        <a class="text-tide" :href="`/api/invoices/${selected}/export?format=json`">Export JSON</a>
-        <a class="text-tide" :href="`/api/invoices/${selected}/export?format=csv`">Export CSV</a>
+        <a class="text-tide" :href="apiUrl(`/api/invoices/${selected}/export?format=json`)">Export JSON</a>
+        <a class="text-tide" :href="apiUrl(`/api/invoices/${selected}/export?format=csv`)">Export CSV</a>
         <RouterLink class="text-tide" :to="`/invoices/${selected}`">Open invoice</RouterLink>
       </div>
       <div v-if="history" class="space-y-4">

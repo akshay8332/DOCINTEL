@@ -72,13 +72,13 @@ Exit test: the same PDF used in Step 1 returns the same address strings. `/healt
 
 Purpose: a restart must not lose an in-flight invoice.
 
-Replace the daemon thread with a queue. On AWS that queue is SQS, not ElastiCache. Locally it can be Redis and a worker so the learning exercise still covers a broker. The worker runs the same `InvoiceService.run_job` path.
+Replace the daemon thread with a queue. On AWS that queue is SQS, not ElastiCache. Locally Compose runs Redis + `docintel.workers.process_job` (`DOCINTEL_JOB_BACKEND=redis`). AWS uses `DOCINTEL_JOB_BACKEND=sqs` and the same worker module. The worker runs the same `InvoiceService.run_job` path. Routes stay unchanged. Hands-on SQS: `docs/AWS_SQS.md`.
 
 ## Step 7. PostgreSQL, only after the cost note
 
 Purpose: a database that survives replacing the API task.
 
-RDS PostgreSQL is not part of the first slice. The application already uses SQLAlchemy, so the URL can change later. There is no migration history. Creating the schema is `create_all` today. A migration tool is added in this step if RDS is approved, so later columns are not applied by hand.
+RDS PostgreSQL is not part of the first slice. The application already uses SQLAlchemy, so the URL can change later. There is no migration history. Creating the schema is `create_all` today. A migration tool is added in this step if RDS is approved, so later columns are not applied by hand. Until then the invoice app stays on SQLite.
 
 ## Step 8. Monitoring that matches the product
 

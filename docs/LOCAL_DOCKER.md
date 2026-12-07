@@ -7,9 +7,11 @@ The selected model stays epoch-3, threshold 0.50, grouping `line-block-v2`, and 
 ## What the containers do
 
 - `api` is the FastAPI process. It installs CPU PyTorch and docTR. `DOCINTEL_DOCTR_PYTHON` points at that interpreter, so the Windows `.venv-doctr` path is not used inside the container.
+- `redis` holds invoice process jobs (`docintel:invoice-jobs`). Compose sets `DOCINTEL_JOB_BACKEND=redis`.
+- `worker` runs `python -m docintel.workers.process_job`. It BRPOPs jobs and calls the same `InvoiceService.run_job` path as the old in-process thread. This is the local stand-in for SQS.
 - `web` is nginx serving `apps/web/dist`. Run `npm run build` in `apps/web` before Compose if that folder is missing. Nginx forwards `/api` to the API, so the browser stays on one origin.
-- SQLite and uploads live in the Compose volume `app-data`. That volume is separate from `data/app` and `data/uploads` used by the virtual environment.
-- `docker/Dockerfile.worker` is the old training sketch. Compose does not start it.
+- SQLite and uploads live in the Compose volume `app-data`, shared by `api` and `worker`. That volume is separate from `data/app` and `data/uploads` used by the virtual environment.
+- `docker/Dockerfile.worker` is still the old training sketch. The invoice worker reuses `docker/Dockerfile.api`.
 
 ## Start
 

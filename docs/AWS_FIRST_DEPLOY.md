@@ -168,9 +168,20 @@ Expect:
 
 Then upload a small PDF through the API (`POST /api/invoices/upload` and `POST /api/invoices/{id}/process`).
 
-### D4. Frontend later
+### D4. Frontend (local UI → cloud API)
 
-The Vue app can stay local, or you upload `apps/web/dist` to S3 static hosting after setting `VITE_API_URL` to the App Runner URL and rebuilding. That is a separate step.
+1. Scale the Express service desired count to `1` and wait until `/health` shows `inference_mode: real`.
+2. Copy the Application URL from the service overview (form `https://….ecs.ap-southeast-2.on.aws`).
+3. In `apps/web/.env.development.local` set:
+
+```text
+VITE_API_URL=https://YOUR_APPLICATION_URL
+```
+
+4. From `apps/web`: `npm run dev` → open `http://localhost:5173`.
+5. Scale desired count back to `0` when finished.
+
+Optional later: upload `apps/web/dist` to S3 static hosting after baking `VITE_API_URL` at build time, and add that origin to API CORS.
 
 ---
 

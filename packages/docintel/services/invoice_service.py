@@ -169,6 +169,31 @@ class InvoiceService:
         if self.settings.process_inline:
             self.run_job(invoice_id)
             return
+        backend = (self.settings.job_backend or "thread").strip().lower()
+        if backend == "redis":
+            from docintel.services.job_queue import enqueue_invoice_job
+
+            url = (self.settings.redis_url or "").strip()
+            if not url:
+                raise RuntimeError("DOCINTEL_REDIS_URL is required when DOCINTEL_JOB_BACKEND=redis")
+            enqueue_invoice_job(
+                redis_url=url,
+                queue_name=(self.settings.redis_queue or "docintel:invoice-jobs").strip(),
+                invoice_id=invoice_id,
+            )
+            return
+        if backend == "sqs":
+            from docintel.services.job_queue import enqueue_sqs_job
+
+            queue_url = (self.settings.sqs_queue_url or "").strip()
+            if not queue_url:
+                raise RuntimeError("DOCINTEL_SQS_QUEUE_URL is required when DOCINTEL_JOB_BACKEND=sqs")
+            enqueue_sqs_job(
+                queue_url=queue_url,
+                invoice_id=invoice_id,
+                region=(self.settings.aws_region or "").strip(),
+            )
+            return
         threading.Thread(target=self.run_job, args=(invoice_id,), daemon=True).start()
 
     def mark_processing(self, db: Session, invoice_id: str) -> Invoice:

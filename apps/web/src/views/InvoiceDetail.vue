@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import PdfPane from "../components/PdfPane.vue";
 import WordDiff from "../components/WordDiff.vue";
-import { FIELD_LABELS, errorText, http } from "../api";
+import { FIELD_LABELS, apiUrl, errorText, http } from "../api";
 
 const route = useRoute();
 const invoice = ref(null);
@@ -18,7 +18,7 @@ const reasons = ref({});
 const drafts = ref({});
 let timer = null;
 
-const fileUrl = computed(() => `/api/invoices/${route.params.id}/file`);
+const fileUrl = computed(() => apiUrl(`/api/invoices/${route.params.id}/file`));
 const warnings = computed(() => run.value?.configuration?.warnings || []);
 const stages = [
   ["uploaded", "PDF uploaded"],

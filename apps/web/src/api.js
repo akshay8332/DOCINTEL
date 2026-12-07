@@ -1,8 +1,17 @@
 import axios from "axios";
 
+/** Cloud API origin when set (e.g. ECS Express URL). Empty = same-origin / Vite proxy. */
+export const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
 export const http = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "",
+  baseURL: API_BASE,
 });
+
+/** Absolute API path for <a href> and pdf.js (axios baseURL does not apply). */
+export function apiUrl(path) {
+  const suffix = path.startsWith("/") ? path : `/${path}`;
+  return `${API_BASE}${suffix}`;
+}
 
 export function errorText(error) {
   const detail = error?.response?.data?.detail;

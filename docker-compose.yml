@@ -17,10 +17,16 @@ services:
       DOCINTEL_DATA_DIR: /data/docile
       DOCINTEL_DOCTR_PYTHON: /usr/local/bin/python
       DOCINTEL_PROCESS_INLINE: "false"
+      DOCINTEL_JOB_BACKEND: redis
+      DOCINTEL_REDIS_URL: redis://redis:6379/0
+      DOCINTEL_REDIS_QUEUE: docintel:invoice-jobs
     volumes:
       - ./artifacts/checkpoints/epoch-3:/models/epoch-3:ro
       - ./data/docile:/data/docile:ro
       - app-data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
     healthcheck:
       test:
         [
@@ -33,6 +39,42 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    command: ["python", "-m", "docintel.workers.process_job"]
+    environment:
+      DOCINTEL_DEVICE: cpu
+      DOCINTEL_INFERENCE_MODE: auto
+      DOCINTEL_FROZEN_CHECKPOINT: epoch-3
+      DOCINTEL_CHECKPOINT_DIR: /models
+      DOCINTEL_STORAGE_ROOT: /data/uploads
+      DOCINTEL_INVOICE_DB_URL: sqlite:////data/app/docintel.db
+      DOCINTEL_DOCTR_PYTHON: /usr/local/bin/python
+      DOCINTEL_JOB_BACKEND: redis
+      DOCINTEL_REDIS_URL: redis://redis:6379/0
+      DOCINTEL_REDIS_QUEUE: docintel:invoice-jobs
+    volumes:
+      - ./artifacts/checkpoints/epoch-3:/models/epoch-3:ro
+      - ./data/docile:/data/docile:ro
+      - app-data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   web:
     build:

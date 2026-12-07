@@ -111,5 +111,5 @@ Not built in this pass: MLflow, a model registry, dataset versioning, drift moni
 
 - `AddressPipeline.process_invoice`, which is the only inference entry the API calls.
 - `processing_runs.model_version`, `checkpoint_reference`, `correction_version`, and `configuration`.
-- The in-process thread behind `InvoiceService.start_processing`, which can be replaced by a queue without changing the routes.
-- `infra/compose.yml` and `infra/ci.yml`, which remain sketches.
+- `InvoiceService.start_processing`: `DOCINTEL_PROCESS_INLINE=true` (tests), `DOCINTEL_JOB_BACKEND=thread` (default daemon), `redis` locally, or `sqs` on AWS with `DOCINTEL_SQS_QUEUE_URL` and `python -m docintel.workers.process_job`.
+- Docker Compose Redis + worker: see `docs/LOCAL_DOCKER.md`. SQS on AWS: `docs/AWS_SQS.md`.
