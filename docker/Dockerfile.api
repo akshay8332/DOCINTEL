@@ -13,11 +13,15 @@ COPY experiments ./experiments
 COPY scripts ./scripts
 
 # Install the CPU wheels first. A later pip install must not replace them with a CUDA build.
+# python-doctr may pull an older huggingface-hub; re-pin after so transformers can load LayoutLMv3.
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch torchvision \
     && pip install --no-cache-dir -e . \
     && pip install --no-cache-dir "python-doctr>=0.9,<1.1" boto3 \
+    && pip install --no-cache-dir "huggingface-hub>=2.4.0,<3" \
     && python -c "import torch; assert torch.version.cuda is None, 'CPU torch was replaced'" \
+    && python -c "import huggingface_hub as h; from packaging.version import Version; assert Version(h.__version__) >= Version('2.4.0'), h.__version__" \
+    && python -c "import transformers; print('transformers', transformers.__version__)" \
     && chmod +x /app/scripts/api_entrypoint.sh
 
 ENV DOCINTEL_API_HOST=0.0.0.0 \
